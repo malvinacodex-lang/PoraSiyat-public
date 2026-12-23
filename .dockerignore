@@ -1,0 +1,15 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!Caddyfile
+!apps
+!apps/**
+!packages
+!packages/**
+**/node_modules
+**/dist
+**/.env*
+**/*.pem
+**/*.key

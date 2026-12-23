@@ -1,0 +1,7 @@
+* text=auto
+*.docx binary
+Dockerfile text eol=lf
+Caddyfile text eol=lf
+*.sql text eol=lf
+scripts/ops-015/*.sh text eol=lf
+*.cmd text eol=crlf

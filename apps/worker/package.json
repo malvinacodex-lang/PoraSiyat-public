@@ -1,0 +1,10 @@
+{
+  "name": "@pora/worker", "private": true, "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=../../.env src/main.ts"
+  },
+  "dependencies": { "@pora/backend": "workspace:*" },
+  "devDependencies": { "@types/node": "24.5.2" }
+}

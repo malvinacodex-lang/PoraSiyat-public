@@ -1,0 +1,96 @@
+name: pora-siyat
+x-runtime: &runtime
+  build:
+    context: .
+    target: runtime
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-pora}"
+      POSTGRES_USER: "${POSTGRES_USER:-pora}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [database]
+    restart: unless-stopped
+  migrate:
+    <<: *runtime
+    environment:
+      MIGRATION_DATABASE_URL: "${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}"
+    command: ["node", "apps/backend/dist/migrate.js"]
+    networks: [database]
+  api:
+    <<: *runtime
+    environment:
+      AUTH_ENABLED: "true"
+      DEPLOYMENT_ACCESS: "${DEPLOYMENT_ACCESS:-}"
+      DEPLOYMENT_CONTROL_IDS: "${DEPLOYMENT_CONTROL_IDS:-}"
+      HOST: 0.0.0.0
+      APP_ORIGIN: "https://${APP_DOMAIN:?Set APP_DOMAIN}"
+      APP_TIME_ZONE: "${APP_TIME_ZONE:-Asia/Yekaterinburg}"
+      DATABASE_URL: "${DATABASE_URL:?Set DATABASE_URL}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:?Set TELEGRAM_BOT_TOKEN}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:?Set TELEGRAM_CHAT_ID}"
+      TELEGRAM_WEBHOOK_SECRET: "${TELEGRAM_WEBHOOK_SECRET:-}"
+      TELEGRAM_MINI_APP_LINK: "${TELEGRAM_MINI_APP_LINK:-}"
+      APP_CREATOR_TELEGRAM_ID: "${APP_CREATOR_TELEGRAM_ID:-}"
+      COMMUNITY_OWNER_TELEGRAM_ID: "${COMMUNITY_OWNER_TELEGRAM_ID:-}"
+      AUTHOR_CARD_KEY: "${AUTHOR_CARD_KEY:-}"
+      AUTHOR_CARD_PUBLIC: "${AUTHOR_CARD_PUBLIC:-false}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [database, web]
+    restart: unless-stopped
+  worker:
+    <<: *runtime
+    environment:
+      DATABASE_URL: "${WORKER_DATABASE_URL:?Set WORKER_DATABASE_URL}"
+      WORKER_INTERVAL_SECONDS: "${WORKER_INTERVAL_SECONDS:-60}"
+      APP_TIME_ZONE: "${APP_TIME_ZONE:-Asia/Yekaterinburg}"
+      NOTIFICATIONS_ENABLED: "${NOTIFICATIONS_ENABLED:-false}"
+      DEPLOYMENT_ACCESS: "${DEPLOYMENT_ACCESS:-}"
+      DEPLOYMENT_CONTROL_IDS: "${DEPLOYMENT_CONTROL_IDS:-}"
+      NOTIFICATION_SITE: "${APP_DOMAIN:?Set APP_DOMAIN}"
+      NOTIFICATION_TEST_RECIPIENT_IDS: "${NOTIFICATION_TEST_RECIPIENT_IDS:-}"
+      NOTIFICATION_TEST_AFTER_JOB_ID: "${NOTIFICATION_TEST_AFTER_JOB_ID:-}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
+      TELEGRAM_MINI_APP_LINK: "${TELEGRAM_MINI_APP_LINK:-}"
+    command: ["node", "apps/worker/src/main.ts"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [database, egress]
+    restart: unless-stopped
+  caddy:
+    build:
+      context: .
+      target: web
+    environment:
+      APP_DOMAIN: "${APP_DOMAIN:?Set APP_DOMAIN}"
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    networks: [web]
+    restart: unless-stopped
+networks:
+  database:
+    internal: true
+  web: {}
+  egress: {}
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

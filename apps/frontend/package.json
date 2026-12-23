@@ -1,0 +1,20 @@
+{
+  "name": "@pora/frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --configLoader native --host 127.0.0.1 --strictPort",
+    "build": "tsc -p tsconfig.json && vite build --configLoader native",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pora/shared": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.1.9",
+    "vite": "7.3.8"
+  }
+}

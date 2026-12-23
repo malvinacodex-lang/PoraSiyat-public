@@ -1,0 +1,30 @@
+{
+  "name": "@pora/backend",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./config": { "types": "./src/config.ts", "default": "./dist/config.js" },
+    "./notifications": { "types": "./src/notifications.ts", "default": "./dist/notifications.js" },
+    "./telegram": { "types": "./src/telegram.ts", "default": "./dist/telegram.js" },
+    "./privacy": { "types": "./src/privacy.ts", "default": "./dist/privacy.js" },
+    "./db": { "types": "./src/db.ts", "default": "./dist/db.js" }
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "db:migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
+    "start": "node --env-file-if-exists=../../.env dist/main.js"
+  },
+  "dependencies": {
+    "@pora/shared": "workspace:*",
+    "fastify": "5.12.8",
+    "pg": "8.16.3",
+    "@fastify/rate-limit": "10.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.5.2",
+    "@types/pg": "8.15.5"
+  }
+}

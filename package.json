@@ -1,0 +1,22 @@
+{
+  "name": "pora-siyat",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": "11.25.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @pora/backend --filter @pora/frontend dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome lint apps packages scripts",
+    "test": "pnpm --filter @pora/backend test",
+    "db:migrate": "pnpm --filter @pora/backend db:migrate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.4",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "files": { "includes": ["apps/**", "packages/**", "scripts/**", "!**/dist"] },
+  "linter": { "enabled": true, "rules": { "recommended": true } }
+}
